@@ -66,6 +66,9 @@ func main() {
 	http.Handle("/api/magazine/reading-image", corsMiddleware(apiTokenMiddleware(http.HandlerFunc(magazineReadingImageHandler))))
 	http.Handle("/api/magazine/images", corsMiddleware(apiTokenMiddleware(http.HandlerFunc(magazineImagesListHandler))))
 
+	// Self-hosted Divinum Officium (Traditional Latin Mass) Proxy Endpoint
+	http.Handle("/api/missa", corsMiddleware(http.HandlerFunc(missaProxyHandler)))
+
 	// Guest Access Code & Request Endpoints
 	http.Handle("/api/access/verify", corsMiddleware(apiTokenMiddleware(http.HandlerFunc(verifyAccessHandler))))
 	http.Handle("/api/access/request", corsMiddleware(apiTokenMiddleware(http.HandlerFunc(requestAccessHandler))))

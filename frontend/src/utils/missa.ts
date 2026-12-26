@@ -57,30 +57,30 @@ export function parseDateArg(arg?: string | null): MissaDateInfo {
   throw new Error(`Invalid date format: "${arg}". Use MM-DD-YYYY or YYYY-MM-DD.`);
 }
 
-// Fetch Mass for a given date from Divinum Officium
-export async function fetchMissa(divinumDate: string): Promise<string> {
-  const params = new URLSearchParams();
-  params.append('command', 'praySancta Missa');
-  params.append('date', divinumDate);
-  params.append('version', 'Rubrics 1960 - 1960');
-  params.append('lang2', 'English');
+const DEFAULT_MISSA_API_BASE_URL = 'https://devotionapi.raenardcruz.com';
+
+// Fetch Mass for a given date from our backend's self-hosted Divinum Officium proxy
+export async function fetchMissa(divinumDate: string, apiBaseUrl?: string): Promise<string> {
+  const baseUrl = (apiBaseUrl || DEFAULT_MISSA_API_BASE_URL).replace(/\/+$/, '');
+  const endpoint = `${baseUrl}/api/missa?date=${encodeURIComponent(divinumDate)}`;
 
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 20000) : null;
 
   try {
-    const response = await fetch('https://www.divinumofficium.com/cgi-bin/missa/missa.pl', {
-      method: 'POST',
+    const response = await fetch(endpoint, {
+      method: 'GET',
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-        'Content-Type': 'application/x-www-form-urlencoded'
+        'Accept': 'text/html'
       },
-      body: params.toString(),
       signal: controller ? controller.signal : undefined
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch from Divinum Officium: HTTP ${response.status}`);
+      const details = (await response.text().catch(() => '')).trim();
+      throw new Error(
+        `Failed to fetch from self-hosted Divinum Officium: HTTP ${response.status}${details ? ` (${details})` : ''}`
+      );
     }
 
     return await response.text();
