@@ -14,5 +14,17 @@ services:
       - TZ=Asia/Manila
       - API_TOKEN=${API_TOKEN}
       - BIBLE_ID=${BIBLE_ID}
+      - DIVINUM_OFFICIUM_URL=${DIVINUM_OFFICIUM_URL:-http://divinum-officium:8080}
+    depends_on:
+      - divinum-officium
+
+  divinum-officium:
+    image: ghcr.io/divinumofficium/divinum-officium:master
+    platform: linux/amd64
+    restart: unless-stopped
+    expose:
+      - "8080"
+    # Note: Divinum Officium's Dockerfile runs starman with --workers 20;
+    # memory usage is modest, and it has no external dependencies or Cloudflare challenges.
 
 
